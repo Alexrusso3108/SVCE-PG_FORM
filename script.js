@@ -466,6 +466,21 @@ function attachFormHandlers() {
       $('#success').classList.remove('hidden');
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
       
+      // Reset the form and hide it
+      form.reset();
+      form.classList.add('hidden');
+      
+      // Set a timeout to hide the success message and show the form again after 5 seconds
+      setTimeout(() => {
+        $('#success').classList.add('hidden');
+        form.classList.remove('hidden');
+        // Reset the token and date for a new submission
+        setTopMeta();
+        // Reset the form title in case it was changed
+        const formTitle = $('.form-title');
+        if (formTitle) formTitle.textContent = 'ADMISSION ENQUIRY FORM';
+      }, 5000);
+      
     } catch (err) {
       console.error('Submission error:', err);
       alert(`Submission failed: ${err.message || 'Unknown error'}. Please check the console for details.`);
@@ -476,10 +491,25 @@ function attachFormHandlers() {
   });
 }
 
+// Function to convert input to uppercase
+function setupUppercaseInputs() {
+  const nameInputs = ['#studentName', '#fatherName', '#motherName'];
+  
+  nameInputs.forEach(selector => {
+    const input = $(selector);
+    if (input) {
+      input.addEventListener('input', (e) => {
+        e.target.value = e.target.value.toUpperCase();
+      });
+    }
+  });
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   renderCourses();
   setYear();
   await setTopMeta();
   setupPgUgDependency();
+  setupUppercaseInputs();
   attachFormHandlers();
 });
